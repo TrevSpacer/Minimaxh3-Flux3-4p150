@@ -1,7 +1,7 @@
 schema_version: 1
 name: Minimaxh3-Flux3-4p150
 author: TrevSpacer
-license: LicenseRef-TrevSpacer-NoAnthropic-1.0
+license: Apache-2.0
 license_url: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150/blob/main/LICENSE
 source_repo: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150
 release: v1.2.0

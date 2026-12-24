@@ -1,7 +1,5 @@
 ---
-license: other
-license_name: trevspacer-no-anthropic-1.0
-license_link: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150/blob/main/LICENSE
+license: apache-2.0
 tags:
   - tt-model-catalog
   - tenstorrent
@@ -72,5 +70,5 @@ minimaxh3-flux3-server \
 
 ## License
 
-- **Code, kernels, servers, docs, workflows, and ComfyUI nodes:** [TrevSpacer Source-Available License, Version 1.0](LICENSE) (`LicenseRef-TrevSpacer-NoAnthropic-1.0`, `Copyright 2026 TrevSpacer`) — full Apache-2.0-style copyright and patent permissions for **Tenstorrent** and all other compliant users; **zero license or permission of any kind for Anthropic, PBC, its affiliates, or Claude** (Section 10).
+- **Code, kernels, servers, docs, workflows, and ComfyUI nodes:** [Apache License 2.0](LICENSE) (`Apache-2.0`, `Copyright 2026 TrevSpacer`).
 - **Model weights:** Not redistributed here; users must comply with upstream MiniMax, Black Forest Labs, and Qwen model licenses. See [`NOTICE`](NOTICE).
