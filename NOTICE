@@ -1,0 +1,23 @@
+Minimaxh3-Flux3-4p150
+Copyright 2026 TrevSpacer (https://github.com/TrevSpacer)
+
+This repository contains original code, custom Blackhole C++ generic_op kernels,
+unified 4-card inference daemon, HTTP gateway, docs, workflows, and ComfyUI custom
+nodes licensed under the TrevSpacer Source-Available License, Version 1.0
+(LicenseRef-TrevSpacer-NoAnthropic-1.0 — Apache-2.0 base with Anthropic / Claude
+Exclusion; see LICENSE). Tenstorrent and all other compliant users receive full
+Apache-2.0-style copyright and patent permissions. No license or permission of
+any kind is granted to Anthropic, PBC, its affiliates, or Claude, and no portion
+of this repository may be submitted to or processed through Anthropic or Claude.
+
+Third-Party Dependencies and Model Weights (NOT redistributed in this repository):
+- Tenstorrent TT-Metal / TT-NN / tt_dit:
+  https://github.com/tenstorrent/tt-metal (Apache License 2.0)
+- MiniMax H3 Video/Audio Diffusion & Qwen3-VL model weights:
+  Users must obtain and comply with the respective MiniMax / Qwen model licenses
+  when downloading and using model weights.
+- Black Forest Labs FLUX 3 Image Klein & FLUX 3 Image Klein PUP weights:
+  https://huggingface.co/black-forest-labs/flux-3-image-klein
+  https://huggingface.co/black-forest-labs/flux-3-image-klein-pup
+  Users must accept and comply with Black Forest Labs' respective model licenses
+  on Hugging Face when downloading and using model weights.

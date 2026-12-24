@@ -1,0 +1,64 @@
+schema_version: 1
+name: Minimaxh3-Flux3-4p150
+author: TrevSpacer
+license: LicenseRef-TrevSpacer-NoAnthropic-1.0
+license_url: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150/blob/main/LICENSE
+source_repo: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150
+release: v1.0.0
+hardware:
+  arch: blackhole
+  device: p150
+  mesh_shape: [1, 4]
+  cards: 4
+  min_cards: 4
+  fabric: "FABRIC_1D_RING (K4 complete graph, num_links=2, 4352B packets)"
+  layout: "ONE unified MeshDevice(1, 4) co-hosting all 11 models (MiniMax H3 TP=4 DiT + TokenRefiner + DP=4 VAE Dec/Enc + TP=4 Qwen3-VL-32B LM + On-Card FP32 27L ViT + Co-Resident TP=4 FLUX 3 5.6B + Qwen3-VL-4B TE + Conv3d VAE + TP=4 9B Qwen3.5 PUP + 27L PUP ViT)"
+runtime:
+  python: "3.10"
+  ttnn: "0.81.1"
+  tt_metal_ref: "d80d9482a418cf04ddcbeecf6adb67010d3091e6"
+  unified_entrypoint: "minimaxh3-flux3-server --tp 4 --num-links 2 --profile bfp8_sparse --oncard both --qwen3vl-vit-device card --qwen3vl-port 8198 --flux3-port 8199 --flux3-warmup"
+  api_entrypoint: "tt-minimax-h3-api --host 127.0.0.1 --port 8197"
+weights:
+  minimax_h3_upstream:
+    repo_id: MiniMaxAI/MiniMax-H3
+    revision: 12253298adb81e36757eabebb81d2ba1c0cc70cc
+    gated: false
+  minimax_h3_comfy:
+    repo_id: Comfy-Org/MiniMax-H3
+    revision: 4b53a35191437de05370da548e59aeabe2a5a09a
+    gated: false
+  flux3_klein:
+    repo_id: black-forest-labs/FLUX.2-klein-9B
+    note: "Supply your own local FLUX 3 Image Klein + PUP model directories via --flux3-model-dir and --flux3-pup-dir"
+endpoints:
+  qwen3vl_health: GET http://127.0.0.1:8198/health
+  flux3_health: GET http://127.0.0.1:8199/health
+  flux3_generate: POST http://127.0.0.1:8199/generate
+  flux3_upsample: POST http://127.0.0.1:8199/upsample
+  video_api_health: GET http://127.0.0.1:8197/health
+  video_api_generate: POST http://127.0.0.1:8197/generate
+benchmarks:
+  co_resident_models: 11
+  dram_used_gib_per_card: 20.74
+  dram_free_mib_per_card: 11234.2
+  video_resolution: "1280x704"
+  video_fps: 24
+  audio_hz: 32000
+  fl2va_141f_face_warm_s: 47.34
+  fl2va_141f_anime_warm_s: 48.93
+  fl2va_141f_speedup_vs_3card: 1.91
+  fl2va_141f_speedup_vs_bf16_gold: 9.31
+  dit_s_per_eval_141f: 2.60
+  dit_fc1_tflops_4card: 1907.1
+  concurrent_av_decode_141f_s: 4.62
+  tmpfs_mp4_mux_141f_s: 0.74
+  ref2va_blender_141f_ewarp_mean: 0.00795
+  ref2va_blender_141f_spikes: 0
+  qwen3vl_tp4_fp32_vit_pcc: 0.999983
+  flux3_resolution: "2048x1120"
+  flux3_2k_ultra_hot_s: 3.90
+  flux3_2k_ultra_recapture_s: 4.03
+  pup_9b_decode_ms_tok: 21.69
+  pup_9b_decode_tok_s: 46.1
+  pup_gdn_out_pcc: 0.999999
