@@ -1,7 +1,7 @@
 {
   "id": "Minimaxh3-Flux3-4p150",
   "name": "Minimaxh3-Flux3-4p150 (Unified 4x Blackhole P150 K4 Mesh: MiniMax H3 20.11B + Co-Resident FLUX 3 + 9B PUP)",
-  "description": "11 co-resident models on ONE 4x Tenstorrent Blackhole P150 K4 Ring mesh (11.0 GiB/card FREE DRAM, zero weight reloads): MiniMax H3 20.11B audio-video DiT (47.34s 1280x704x141f, 9.31x vs BF16 gold, +91.1% vs 3-card) + 100% on-card exact FP32 TP=4 Qwen3-VL-32B ViT+LM + DP=4 Video VAE + concurrent AV decode + TP=4 FLUX 3 Image Klein 5.6B (3.90s 2K ultra, trace_hit=True) + TP=4 9B Qwen3.5 PUP (46.1 tok/s), built on stock ttnn 0.81.1 with custom Blackhole C++ generic_op kernels and ComfyUI nodes.",
+  "description": "11 co-resident models on ONE 4x Tenstorrent Blackhole P150 K4 Ring mesh (10.5 GiB/card FREE DRAM, zero weight reloads): MiniMax H3 20.11B audio-video DiT (47.34s 1280x704x141f, 9.31x vs BF16 gold, full 9-pic+3-vid+3-aud ref2va) + 100% on-card exact FP32 TP=4 Qwen3-VL-32B ViT+LM (0.072s Neg LM, 0.56s ViT, prefix KV cache) + traced DP=4 Video VAE + concurrent AV decode + TP=4 FLUX 3 Image Klein 5.6B (2.50s 2K ultra, 0.22s w_parallel=4 VAE, 9.50s 10-ref I2I) + TP=4 9B Qwen3.5 PUP (92 tok/s, 1.77s prefill, 10-ref max-load), built on stock ttnn 0.81.1 with custom Blackhole C++ generic_op kernels and ComfyUI nodes.",
   "affiliation": "community",
   "author": "TrevSpacer",
   "categories": [

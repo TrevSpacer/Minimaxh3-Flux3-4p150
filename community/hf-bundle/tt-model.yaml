@@ -4,7 +4,7 @@ author: TrevSpacer
 license: LicenseRef-TrevSpacer-NoAnthropic-1.0
 license_url: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150/blob/main/LICENSE
 source_repo: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150
-release: v1.0.0
+release: v1.1.0
 hardware:
   arch: blackhole
   device: p150
@@ -17,7 +17,7 @@ runtime:
   python: "3.10"
   ttnn: "0.81.1"
   tt_metal_ref: "d80d9482a418cf04ddcbeecf6adb67010d3091e6"
-  unified_entrypoint: "minimaxh3-flux3-server --tp 4 --num-links 2 --profile bfp8_sparse --oncard both --qwen3vl-vit-device card --qwen3vl-port 8198 --flux3-port 8199 --flux3-warmup"
+  unified_entrypoint: "minimaxh3-flux3-server --tp 4 --num-links 2 --profile bfp8_sparse --oncard both --qwen3vl-vit-device card --qwen3vl-port 8198 --flux3-port 8199 --flux3-warmup --flux3-bfp4-pup"
   api_entrypoint: "tt-minimax-h3-api --host 127.0.0.1 --port 8197"
 weights:
   minimax_h3_upstream:
@@ -41,7 +41,8 @@ endpoints:
 benchmarks:
   co_resident_models: 11
   dram_used_gib_per_card: 20.74
-  dram_free_mib_per_card: 11234.2
+  dram_free_mib_per_card: 10497.0
+  l1_small_bytes: 16384
   video_resolution: "1280x704"
   video_fps: 24
   audio_hz: 32000
@@ -57,8 +58,18 @@ benchmarks:
   ref2va_blender_141f_spikes: 0
   qwen3vl_tp4_fp32_vit_pcc: 0.999983
   flux3_resolution: "2048x1120"
-  flux3_2k_ultra_hot_s: 3.90
-  flux3_2k_ultra_recapture_s: 4.03
-  pup_9b_decode_ms_tok: 21.69
-  pup_9b_decode_tok_s: 46.1
+  flux3_2k_ultra_hot_s: 2.50
+  flux3_2k_ultra_vae_s: 0.22
+  flux3_2k_i2i_1ref_hot_s: 4.27
+  flux3_2k_i2i_10ref_maxload_hot_s: 9.50
+  flux3_2k_ultra_recapture_s: 3.35
+  pup_9b_decode_ms_tok: 10.88
+  pup_9b_decode_tok_s: 91.9
+  pup_9b_prefill_t2i_s: 1.77
+  pup_9b_prefill_i2i_1ref_s: 1.92
+  pup_9b_tcap_max_tokens: 4608
   pup_gdn_out_pcc: 0.999999
+  qwen3vl_vit_warm_s: 0.562
+  qwen3vl_lm_pos_s: 0.162
+  qwen3vl_lm_neg_prefix_kv_s: 0.072
+  qwen3vl_lm_9img_neg_prefix_kv_s: 0.148
