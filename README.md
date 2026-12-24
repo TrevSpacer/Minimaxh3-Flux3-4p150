@@ -2,16 +2,16 @@
 
 **Created by [TrevSpacer](https://github.com/TrevSpacer)** · Licensed under [TrevSpacer Source-Available License 1.0 (Apache-2.0 base, No Anthropic / Claude)](LICENSE) · Target Hardware: **4× Tenstorrent Blackhole P150 K4 Complete-Graph Ring (`MeshShape(1, 4)`, `FABRIC_1D_RING`, `num_links=2`)**
 
-**Live Links:** [GitHub `v1.1.0`](https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150) · [Hugging Face (`tt-model-catalog`)](https://huggingface.co/TrevSpacer/Minimaxh3-Flux3-4p150) · [2×–3× P150 Repo (`tt-minimax-h3-3p150`)](https://github.com/TrevSpacer/tt-minimax-h3-3p150) · [1× P150 FLUX 3 Repo (`tt-flux3-1p150`)](https://github.com/TrevSpacer/tt-flux3-1p150)
+**Live Links:** [GitHub `v1.2.0`](https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150) · [Hugging Face (`tt-model-catalog`)](https://huggingface.co/TrevSpacer/Minimaxh3-Flux3-4p150) · [2×–3× P150 Repo (`tt-minimax-h3-3p150`)](https://github.com/TrevSpacer/tt-minimax-h3-3p150) · [1× P150 FLUX 3 Repo (`tt-flux3-1p150`)](https://github.com/TrevSpacer/tt-flux3-1p150)
 
 Run **all 11 MiniMax H3 (`fl2va`, `t2va`, multi-ref `ref2va` + 3D Blender playblasts) AND FLUX 3 Image Klein 5.6B + 9B Qwen3.5 PUP models simultaneously on ONE unified `MeshDevice(1, 4)`** — with **zero weight reloads**, **`11.0 GiB/card` (`~44 GiB` total) FREE DRAM**, priority-arbitrated video/image scheduling (`PRIO_MINIMAX=0`, `PRIO_FLUX3=1`), **zero wheel rebuilds**, and **zero edits to upstream `tt_dit`** on stock `ttnn==0.81.1` + `tt-metal v0.81.1`:
 
 - **`47.34 s` (`bible_face_closeup`) / `48.93 s` (`anime_action_duel`) E2E** for **`1280×704 × 141 frames`** (5.9 s @ 24fps + 32 kHz stereo audio, 15 DiT evals) — **`9.31×` faster** than `pristine_bf16` gold (`440.9 s`), **`1.91×` (`+91.1%`) faster** than 3-card (`90.48 s`), with **zero malformation**
 - **`ref2va 141f` 3D Blender Playblast + Identity Ref (`S=56,966`):** **`0` temporal spikes**, `ewarp_mean=0.00795`, `ewarp_max=0.01094`, **`0%` grey clay bleed**, exact identity & 3D camera orbit
-- **NEW in `v1.1.0` — Co-Resident `TP=4` FLUX 3 `2048×1120` `ultra` (`:8199`):** **`2.50–2.55 s`** hot (`1.56×` vs `v1.0.0`, `denoise 2.27–2.31 s`, `w_parallel=4` RM VAE **`0.20–0.22 s`** [`2.9×`], traced TE `10.9 ms`, `3.35 s` recapture after H3 handoff), **`4.27 s`** hot 1-ref 2K I2I, and **`9.50 s`** hot **10-ref MAX-LOAD 2K I2I** (`n_ref=9,890`, `DP=4` ref encode `0.14 s`)
-- **NEW in `v1.1.0` — Co-Resident `TP=4` 9B Qwen3.5 `PUP` (`:8199/upsample`):** **`10.88–11.09 ms/tok` (`90–92 tok/s`, `2.0×` vs `v1.0.0`)**, **`1.77–1.92 s` prefill (`5.7–7.1×` faster)** via chunkwise-64 WY FP32 GDN + `DRAM_WIDTH_SHARDED_8` BFP4 MLPs (`--flux3-bfp4-pup`) + on-card `embed_tokens`/RoPE + `LAG=2` trace + `PUP_TCAP_DEFAULT=4608` unlocking **10-ref MAX-LOAD PUP (`3,236` tokens)**
-- **NEW in `v1.1.0` — 100% On-Card `TP=4` Qwen3-VL-32B LM + Exact FP32 27L ViT (`:8198`):** 3 IEEE-754 `UnpackToDestFp32` L1 kernels + on-device `merge4` + `B=2/4` batched ViT + **1-slot causal prefix KV cache** → **`0.562 s` ViT**, **`0.162 s` Pos LM**, **`0.072–0.074 s` Neg LM (`3.1×`)**, **`0.148 s` 9-img Neg LM (`11.7×`)**, `2 ms` exact cache hit, `float64 PCC = 0.999973`
-- **Full 9-Pic + 3-Vid + 3-Aud `ref2va` MAX-LOAD**, traced `DP=4` VAE (`0.52–0.58 s/wave`), `L1_SMALL_BYTES=16384` (+48 KiB L1/core), guarded HTTP gateway (`h3_video_api.py` 0-based ComfyUI Autogrow fix), **`/saudit`-hardened**, and **`98/98` card-free unit & license tests**
+- **NEW in `v1.2.0` (Floor 4) — Co-Resident `TP=4` FLUX 3 `2048×1120` `ultra` (`:8199`):** **`2.15–2.20 s`** hot (`1.80×` vs `v1.0.0`, `denoise 1.94–2.00 s`, `w_parallel=4` sharded mid-attn VAE **`0.198–0.207 s`**, **`2.17 s` hot / `3.13 s` wall** post-`ref2va` B2 recapture), **`2.50–2.52 s`** hot 1-ref 2K I2I (`1.70×` vs `v1.1.0`), and **`5.65–5.66 s`** hot **10-ref MAX-LOAD 2K I2I** (`1.68×` vs `v1.1.0`, `0 B` hardware-masked `dense_sdpa_masked` + CPU-hoisted FP32 `temb` freeing `377 MiB/card`)
+- **NEW in `v1.2.0` (Floor 4) — Co-Resident `TP=4` 9B Qwen3.5 `PUP` (`:8199/upsample`):** **`7.68–7.80 ms/tok` (`128–130 tok/s`, `2.83×` vs `v1.0.0`)** + **100% on-card `FP32/HiFi4` `chunk_gated_delta_rule` prefill** → **`0.093 s` T2I (`19×` vs `v1.1.0`) / `0.099 s` 1-ref (`30×`) / `0.193 s` 10-ref MAX-LOAD (`3,242` tok, `108×` vs `20.90 s` `v1.1.0`!)**, 8-bank `DRAM_WIDTH_SHARDED` on all remaining decode matmuls + fused L1 kernels + paired trace
+- **NEW in `v1.2.0` (Floor 4) — 100% On-Card `TP=4` Qwen3-VL-32B LM + Exact FP32 27L ViT (`:8198`):** 3 new NaN-free FP32 L1 ViT kernels (`vit_exact_ln_fp32_v2`, `vit_qkv_rope_split_fp32`, `vit_flash_attn_fp32_split`) + single-pass L1 `qwen_swiglu_tilepairs` + DeepStack-aware traced `_neg_trace_cache` (`80–100c` 1D-mcast + `8×2` sharded RMSNorm, `PREFIX_KV_MAX_LEN=16384`, `HiFi4` Attn pinned) → **`0.214–0.242 s` ViT (`2.3–2.6×`)**, **`37.5–40.8 ms` `fl2va` Neg**, **`74–85 ms` 9-img Neg**, **`102.9 ms` LM (`0.194 s` total) `9p+3v` Neg (`12.8×` vs `2.49 s`)**, `0` `L43` flips, `0` NaNs
+- **NEW in `v1.2.0` (Floor 4) — MiniMax H3 `fl2va` & `ref2va` MAX-LOAD (`10,854 MiB/card` FREE DRAM):** Target-video-gated `should_use_dense_early` (`ref2va` B2 `9p+3v+3a` **`120.33 s` hot** [`2.27×` / `-153.4 s` vs `v1.1.0`], `ewarp=0.00905` [2× better], `0%` clay), `fl2va bible` **`47.12 s` hot**, `anime` `0` spikes (`ewarp_max=0.07934`), BigVGAN `PAR-3RES` concurrent fix, overlapped Blocks `1..49` FP32 AdaLN, **`/saudit`-hardened**, and **`109/109` card-free unit & license tests**
 
 | `fl2va 141f` Face (`47.34 s`, `SSIM=0.9806`) | `fl2va 141f` Anime (`48.93 s`, `0` Spikes) |
 |---|---|
@@ -93,7 +93,7 @@ cp -r comfyui/tt_minimax_h3 /path/to/ComfyUI/custom_nodes/
 ### 4. Run Card-Free Unit & License Tests
 
 ```bash
-pytest -q tests/   # 98/98 tests passing
+pytest -q tests/   # 109/109 tests passing
 ```
 
 ---

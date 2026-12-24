@@ -4,7 +4,7 @@ author: TrevSpacer
 license: LicenseRef-TrevSpacer-NoAnthropic-1.0
 license_url: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150/blob/main/LICENSE
 source_repo: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150
-release: v1.1.0
+release: v1.2.0
 hardware:
   arch: blackhole
   device: p150
@@ -41,35 +41,38 @@ endpoints:
 benchmarks:
   co_resident_models: 11
   dram_used_gib_per_card: 20.74
-  dram_free_mib_per_card: 10497.0
+  dram_free_mib_per_card: 10854.4
   l1_small_bytes: 16384
   video_resolution: "1280x704"
   video_fps: 24
   audio_hz: 32000
-  fl2va_141f_face_warm_s: 47.34
-  fl2va_141f_anime_warm_s: 48.93
-  fl2va_141f_speedup_vs_3card: 1.91
-  fl2va_141f_speedup_vs_bf16_gold: 9.31
-  dit_s_per_eval_141f: 2.60
+  fl2va_141f_face_hot_s: 47.12
+  fl2va_141f_anime_hot_s: 49.59
+  fl2va_141f_speedup_vs_3card: 1.92
+  fl2va_141f_speedup_vs_bf16_gold: 9.36
+  dit_s_per_eval_141f: 2.51
   dit_fc1_tflops_4card: 1907.1
   concurrent_av_decode_141f_s: 4.62
   tmpfs_mp4_mux_141f_s: 0.74
-  ref2va_blender_141f_ewarp_mean: 0.00795
-  ref2va_blender_141f_spikes: 0
+  ref2va_b1_141f_hot_s: 87.62
+  ref2va_b2_9p3v3a_141f_hot_s: 120.33
+  ref2va_b2_9p3v3a_141f_ewarp_mean: 0.00905
   qwen3vl_tp4_fp32_vit_pcc: 0.999983
   flux3_resolution: "2048x1120"
-  flux3_2k_ultra_hot_s: 2.50
-  flux3_2k_ultra_vae_s: 0.22
-  flux3_2k_i2i_1ref_hot_s: 4.27
-  flux3_2k_i2i_10ref_maxload_hot_s: 9.50
-  flux3_2k_ultra_recapture_s: 3.35
-  pup_9b_decode_ms_tok: 10.88
-  pup_9b_decode_tok_s: 91.9
-  pup_9b_prefill_t2i_s: 1.77
-  pup_9b_prefill_i2i_1ref_s: 1.92
+  flux3_2k_ultra_hot_s: 2.15
+  flux3_2k_ultra_vae_s: 0.20
+  flux3_2k_i2i_1ref_hot_s: 2.50
+  flux3_2k_i2i_10ref_maxload_hot_s: 5.65
+  flux3_2k_ultra_recapture_hot_s: 2.17
+  pup_9b_decode_ms_tok: 7.68
+  pup_9b_decode_tok_s: 130.2
+  pup_9b_prefill_t2i_s: 0.093
+  pup_9b_prefill_i2i_1ref_s: 0.099
+  pup_9b_prefill_i2i_10ref_s: 0.193
   pup_9b_tcap_max_tokens: 4608
   pup_gdn_out_pcc: 0.999999
-  qwen3vl_vit_warm_s: 0.562
-  qwen3vl_lm_pos_s: 0.162
-  qwen3vl_lm_neg_prefix_kv_s: 0.072
-  qwen3vl_lm_9img_neg_prefix_kv_s: 0.148
+  qwen3vl_vit_cold_s: 0.214
+  qwen3vl_lm_pos_s: 0.156
+  qwen3vl_lm_neg_traced_s: 0.038
+  qwen3vl_lm_9img_neg_traced_s: 0.074
+  qwen3vl_lm_9p3v_neg_traced_s: 0.103
