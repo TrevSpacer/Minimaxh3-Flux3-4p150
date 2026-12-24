@@ -31,17 +31,17 @@ Run **all 11 MiniMax H3 (`fl2va`, `t2va`, multi-ref `ref2va` + 3D Blender playbl
 
 ## Unified 11-Model Architecture on ONE `MeshDevice(1, 4)`
 
-All 11 models stay permanently resident in GDDR6 across the 4× Blackhole P150 K4 Ring (`127.47 GiB` usable DRAM, **`~20.74 GiB/card` used**, **`11,234.2 MiB/card` FREE**):
+All 11 models stay permanently resident in GDDR6 across the 4× Blackhole P150 K4 Ring (`127.47 GiB` usable DRAM, **`~21.1 GiB/card` used**, **`10,854.4 MiB/card` FREE**, `L1_SMALL_BYTES=16384`, `--flux3-bfp4-pup`):
 
-| Model / Engine | Parallelism & Precision | Live Uncontended Speed | Fidelity / Parity | DRAM / Card |
+| Model / Engine | Parallelism & Precision | Live Floor 4 Speed (`v1.2.0`) | Fidelity / Parity | DRAM / Card |
 |---|---|---|---|---:|
-| **MiniMax H3 20.11B 50-Block DiT** (`h6_stack_fast.py`) | `TP=4` BFP8 + LoFi MMs (`1..48`, FC1 `1,907.1 TFLOPS`) + `dim=2` Ring RS (`2.02 ms`) + `high_bw_all_gather` (`2.01 ms`) + 4× sharded `FinalLayer` (`13.0 ms`) + `H3_ACMRMS_MCAST` + crisp `Sq=256/Sk=256` Sparse HiFi2 (`K=44/32, δ=2.0, inner=64` on `fl2va`; full `K=56/48` on `ref2va`) | **`2.60–2.71 s/eval`** (`fl2va 141f`) · **`47.34–48.93 s`** full E2E | `bible` `ewarp=0.00744, SSIM=0.9806`; `anime` `ewarp_max=0.08722, 0 spikes`; `ref2va` `0 spikes, ewarp=0.00795` | `~7.9 GiB` |
+| **MiniMax H3 20.11B 50-Block DiT** (`h6_stack_fast.py`) | `TP=4` BFP8 + LoFi MMs (`1..48`, FC1 `1,907.1 TFLOPS`) + `dim=2` Ring RS (`2.02 ms`) + `high_bw_all_gather` (`2.01 ms`) + 4× sharded `FinalLayer` (`13.0 ms`) + `ROW_MAJOR` AdaLN overlapped behind Blk 0 + crisp `Sq=256/Sk=256` Sparse HiFi2 (target-video-gated `should_use_dense_early`) | **`47.12 s` `bible` / `49.59 s` `anime`** (`fl2va 141f`) · **`87.62 s` B1 / `120.33 s` B2** (`ref2va 9p+3v+3a` hot) | `bible` `ewarp=0.00741, SSIM=0.9807`; `anime` `ewarp_max=0.07934, 0 spk`; `ref2va` B2 `ewarp=0.00905, 0% clay` | `~7.9 GiB` |
 | **MiniMax H3 `TokenRefiner`** (`h6_stack_fast.py`) | `TP=4` BF16 `HiFi4 + fp32_dest_acc_en=True`, power-of-2 bucketed `cu_window_seqlens` | **`~15–25 ms`** (`fl2va`) | **`0.99997` PCC** vs FP32 CPU | included |
-| **MiniMax H3 Video VAE Dec + Enc** (`h7_vae_fast.py`, `h7_vae_enc_fast.py`) | `DP=4` 1-wave `b_card=7` (`VAE_BATCH_MAX_S=2112`), `pc_sdpa_q160`, on-device FP32 `z_embed`, 2-slot `/dev/shm` mmap, overlapped with CPU Audio VAE (`TTMiniMaxH3DecodeAV`) | **`4.62–4.72 s`** (`141f` Video+Audio overlapped, `0.55 s`/wave) + **`0.74 s`** tmpfs MP4 | Bit-exact `0.0` drift vs unfused (`56.14 dB` PSNR) | `~0.6 GiB` |
-| **Qwen3-VL-32B 50L LM + 27L ViT** (`h3_qwen3vl_card2.py`, `:8198`) | `TP=4` LM (`attn_bf16=True` + MLP BFP8 + fused GQA NRS) + **100% On-Card `TP=4` Exact FP32 27L ViT** | **`0.23 s`** LM hot | ViT **`PCC=0.999983`**, LM **`PCC=0.999988`** | `~7.3 GiB` |
-| **FLUX 3 Image Klein 5.6B + Qwen3-VL-4B TE + Conv3d VAE** (`h3_flux3_tp4.py`, `:8199`) | `TP=4` BFP8 + 4 custom Blackhole C++ Mesh kernels + persistent `TT-Metal Trace` (auto-released atomically on H3 handoff, `0` `allocator.cpp:142` warnings) | **`3.90 s`** (`2048×1120` `ultra` 16st `trace_hit=True`, `denoise 3.21 s`, `vae 0.64 s`) | Pixel-twin 2K photographic fidelity | `~2.7 GiB` |
-| **FLUX 3 9B Qwen3.5 PUP + 27L PUP ViT** (`h3_flux3_tp4.py`, `:8199/upsample`) | `TP=4` All-BFP8 + 8-core/card 64B-aligned FP32 Blackhole C++ `pup_gdn_step_tp4` + traced decode | **`21.69 ms/tok` (`46.1 tok/s`)** | GDN vs FP32 CPU: **`out_pcc=0.999999`**, **`S_pcc=1.000000`** | `~2.25 GiB` |
-| **Total Unified 11-Model Mesh** | `h6.sock` + `:8198` + `:8199` + `:8197` + `:8188` | Zero weight reload across video & image tasks | Flat `11,234.2 MiB/card` free DRAM | **`~20.74 GiB/card` (`11.0 GiB/card` FREE)** |
+| **MiniMax H3 Video VAE Dec + Enc** (`h7_vae_fast.py`, `h7_vae_enc_fast.py`) | Traced `DP=4` 1-wave `b_card=7` (`VAE_BATCH_MAX_S=2112`), `pc_sdpa_q160`, on-device FP32 `z_embed`, 2-slot `/dev/shm` mmap, overlapped with `PAR-3RES` Audio VAE (`TTMiniMaxH3DecodeAV`) | **`0.52–0.58 s/wave`**, **`4.62–4.72 s`** (`141f` AV overlapped) + **`0.74 s`** tmpfs MP4 | Bit-exact `0.0` drift vs unfused (`56.14 dB` PSNR) | `~0.6 GiB` |
+| **Qwen3-VL-32B 50L LM + 27L ViT** (`h3_qwen3vl_card2.py`, `:8198`) | `TP=4` LM (all-50 BF16 Attn `HiFi4`, 48 BFP8 MLPs `HiFi2`, L1 `qwen_swiglu_tilepairs`, DeepStack-aware traced `_neg_trace_cache`, `PREFIX_KV_MAX_LEN=16384`) + 3 NaN-free exact FP32 L1 ViT kernels | **`0.214–0.242 s` ViT** · **`37.5–40.8 ms` `fl2va` Neg** · **`0.194 s` `9p+3v` Neg** (`12.8×`) | `float64 PCC=0.99985` vs exact ref, **`0` `L43` flips**, `0` NaNs | `~7.3 GiB` |
+| **FLUX 3 Image Klein 5.6B + Qwen3-VL-4B TE + Conv3d VAE** (`h3_flux3_tp4.py`, `:8199`) | `TP=4` BFP8 + `[img, txt, ref, pad]` `0 B` hardware-masked `dense_sdpa_masked` + CPU-hoisted FP32 `temb` (`-377 MiB/card`) + traced `txt_prep` + `w_parallel=4` sharded mid-attn VAE + atomic trace release on H3 handoff | **`2.15 s` T2I** · **`2.50 s` 1-ref** · **`5.65 s` 10-ref** (`vae 0.20 s`, `2.17 s` post-B2 recapture) | Crisp 2K fidelity + exact 1-ref & 10-ref identity | `~2.4 GiB` |
+| **FLUX 3 9B Qwen3.5 PUP + 27L PUP ViT** (`h3_flux3_tp4.py`, `:8199/upsample`) | `TP=4` 100% on-card `FP32/HiFi4` `chunk_gated_delta_rule` prefill + 8-bank `DRAM_WIDTH_SHARDED` decode (`bfp4_mlp_range=(1,32)`) + 64B-aligned `pup_gdn_step_tp4` + fused L1 kernels + paired trace | **`7.68–7.80 ms/tok` (`128–130 tok/s`)** · prefill **`0.093 / 0.099 / 0.193 s`** (T2I / 1-ref / 10-ref) | 116-char exact greedy match on T2I; GDN **`out_pcc=0.999999`** | `~2.25 GiB` |
+| **Total Unified 11-Model Mesh** | `h6.sock` + `:8198` + `:8199` + `:8197` + `:8188` | Zero weight reload across video & image tasks | Flat `10,854.4 MiB/card` free DRAM | **`~21.1 GiB/card` (`10.85 GiB/card` FREE)** |
 
 ---
 
@@ -52,7 +52,8 @@ All 11 models stay permanently resident in GDDR6 across the 4× Blackhole P150 K
 | 2× P150 `pristine_bf16` Gold (`16st`) | 29 | `~13.9 s` | `~11 s` | `~3.0 s` | `440.9 s` | `1.00×` | `0.21×` |
 | 3× P150 `bfp8_sparse` v3 (`TP=2` + Card 2 Qwen) | 15 | `4.96–5.25 s` | `10.1–11.2 s` | `~3.0 s` | `89.0–91.7 s` (`90.48 s` avg) | `4.87×` | `1.00×` |
 | 4× P150 K4 Floor 1 (`TP=4` Unified Mesh) | 15 | `2.91 s` | `9.3 s` | `~3.0 s` | `61.31–65.11 s` | `7.19×` | `1.48×` |
-| **4× P150 K4 Floor 2 (`v1.0.0`, Now)** | **15** | **`2.60–2.71 s`** | **`4.62–4.72 s`** | **`0.74 s`** | **`47.34–48.93 s`** | **`9.01×–9.31×`** | **`1.85×–1.91×` (`+91.1%`)** |
+| 4× P150 K4 Floor 2 (`v1.0.0`) | 15 | `2.60–2.71 s` | `4.62–4.72 s` | `0.74 s` | `47.34–48.93 s` | `9.01×–9.31×` | `1.85×–1.91×` |
+| **4× P150 K4 Floor 4 (`v1.2.0`, Now)** | **15** | **`2.48–2.53 s`** | **`4.62–4.72 s`** | **`0.74 s`** | **`47.12–49.59 s`** *(+ `120.3 s` `ref2va` B2 `2.27×`)* | **`8.89×–9.36×`** | **`1.83×–1.92×`** |
 
 ---
 
