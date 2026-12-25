@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Minimaxh3-Flux3-4p150: Unified 4x Tenstorrent Blackhole P150 K4 Mesh Engine (MiniMax H3 20.11B + Co-Resident FLUX 3 + 9B PUP)"
+title: "Minimaxh3-Flux3-4p150: Unified 4x Tenstorrent Blackhole P150 K4 Mesh Engine (MiniMax H3 Video + MiniMax H3 Image 16-Ref 4-16MP + Co-Resident FLUX 3 + 9B PUP)"
 message: "If you use this software, custom Blackhole C++ kernels, or ComfyUI nodes, please cite this repository."
 type: software
 authors:
@@ -8,8 +8,8 @@ authors:
 repository-code: "https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150"
 url: "https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150"
 license: Apache-2.0
-version: "1.3.0"
-date-released: "2026-12-24"
+version: "1.4.0"
+date-released: "2026-12-25"
 keywords:
   - tenstorrent
   - blackhole
@@ -17,6 +17,7 @@ keywords:
   - ttnn
   - tt-metal
   - minimax-h3
+  - minimax-h3-image
   - flux-3
   - qwen3-vl
   - video-generation
