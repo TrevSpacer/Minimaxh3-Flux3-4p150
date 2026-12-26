@@ -24,13 +24,15 @@ base_model:
 
 # TrevSpacer/Minimaxh3-Flux3-4p150
 
-**Author:** [TrevSpacer](https://github.com/TrevSpacer) · **Source Repo:** [TrevSpacer/Minimaxh3-Flux3-4p150](https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150) · **Release:** [`v1.5.0`](https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150/releases/tag/v1.5.0) · **Sister 2×–3× P150 Repo:** [TrevSpacer/tt-minimax-h3-3p150](https://github.com/TrevSpacer/tt-minimax-h3-3p150)
+**Author:** [TrevSpacer](https://github.com/TrevSpacer) · **Source Repo:** [TrevSpacer/Minimaxh3-Flux3-4p150](https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150) · **Release:** [`v1.6.0`](https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150/releases/tag/v1.6.0) · **Sister 2×–3× P150 Repo:** [TrevSpacer/tt-minimax-h3-3p150](https://github.com/TrevSpacer/tt-minimax-h3-3p150)
 
 **Unified 4× Tenstorrent Blackhole P150 K4 Mesh Engine (Floor 6)** offering two cleanly selectable unified stacks on **ONE `MeshDevice(1, 4)`** (`FABRIC_1D_RING`, `num_links=2`, `4352 B` packets, `150 W` stock TDP, **`0` `allocator.cpp:142` warnings**, zero wheel rebuilds):
 1. **H3-Family Stack (`h3image`):** Co-hosts **`MiniMax-H3-Image` (16-Ref, 4–16 MP, `:8199`) + `MiniMax-H3-Video` (`fl2va`/`ref2va`, `h6.sock`) + Shared `TP=4` Qwen3-VL-32B (`:8198`, `0 GiB` duplicate encoder!) + `DP=4` 36L Video VAE + `DP=4` 24L Image VAE** in Mode A All-Resident (`10,119.5 MiB/card` FREE idle, `5,610–6,238 MiB/card` flat under simultaneous `16-Ref 4K + 243f + ref2va B2`, `<= 72.3 °C`, `0 UE`; opt-in `--dit-ram-swap` Mode B frees `+4,880.9 MiB/card` with `0.499 s` PCIe DMA reload).
 2. **Video + FLUX 3 Stack (`flux3`):** Co-hosts MiniMax H3 Video + Qwen3-VL-32B + FLUX 3 Image Klein 5.6B + 9B Qwen3.5 EAGLE-2 MTP PUP (`11,062.3 MiB/card` FREE DRAM).
 
-## Live Uncontended Silicon Speeds (4× Blackhole P150 K4 Ring, `v1.5.0`)
+- **New Default (`Fast-48s Pristine`):** `10st beta57 res_2m eta=0.25, shift_video=8.0, APG [0.75, 0.96] stride=1, NegFF=YES, veryfast CRF 14` (`47.9–49.9 s` `fl2va 141f`, `87.0 s` `ref2va` B1 FULL PASS, `132.8 s` `ref2va` B2 MAX-LOAD, `0%` clay, `3×` pixel-zoom verified).
+
+## Live Uncontended Silicon Speeds (4× Blackhole P150 K4 Ring, `v1.6.0`)
 
 - **`MiniMax-H3-Image` (6-Step PDD, `:8199` + ComfyUI `TTMiniMaxH3ImageGenerate` + Templates `05..08`):**
   - **`2048×1120` (2.3 MP):** **`1.191 s`** eng (`1.225 s` HTTP; `1.129 s` opt-in `super_tid`, `vae 0.101 s`)

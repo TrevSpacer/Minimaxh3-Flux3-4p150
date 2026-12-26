@@ -4,7 +4,7 @@ author: TrevSpacer
 license: Apache-2.0
 license_url: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150/blob/main/LICENSE
 source_repo: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150
-release: v1.5.0
+release: v1.6.0
 hardware:
   arch: blackhole
   device: p150
