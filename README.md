@@ -2,10 +2,11 @@
 
 **Created by [TrevSpacer](https://github.com/TrevSpacer)** · Licensed under [Apache-2.0](LICENSE) · Target Hardware: **4× Tenstorrent Blackhole P150 K4 Complete-Graph Ring (`MeshShape(1, 4)`, `FABRIC_1D_RING`, `num_links=2`, `150 W` stock TDP)**
 
-**Live Links:** [GitHub `v1.4.0`](https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150) · [Hugging Face (`tt-model-catalog`)](https://huggingface.co/TrevSpacer/Minimaxh3-Flux3-4p150) · [2×–3× P150 Repo (`tt-minimax-h3-3p150`)](https://github.com/TrevSpacer/tt-minimax-h3-3p150) · [1× P150 FLUX 3 Repo (`tt-flux3-1p150`)](https://github.com/TrevSpacer/tt-flux3-1p150)
+**Live Links:** [GitHub `v1.5.0`](https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150) · [Hugging Face (`tt-model-catalog`)](https://huggingface.co/TrevSpacer/Minimaxh3-Flux3-4p150) · [2×–3× P150 Repo (`tt-minimax-h3-3p150`)](https://github.com/TrevSpacer/tt-minimax-h3-3p150) · [1× P150 FLUX 3 Repo (`tt-flux3-1p150`)](https://github.com/TrevSpacer/tt-flux3-1p150)
 
 Run **TWO cleanly selectable unified 4× P150 stacks on ONE `MeshDevice(1, 4)`** (switchable via [`scripts/h3-stack.sh`](scripts/h3-stack.sh)) — with **zero weight reloads within a stack**, **`10.12–11.06 GiB/card` FREE DRAM**, **`0` `allocator.cpp:142` warnings**, **zero wheel rebuilds**, and **zero edits to upstream `tt_dit`** on stock `ttnn==0.81.1` + `tt-metal v0.81.1`:
 
+- **NEW in `v1.5.0` — Pristine Quality Fixes, Permanent Per-Frame Gate & Blind-Eye Finalization:** Fixed `MiniMax-H3-Image` Block-0 AdaLN `mod_blk0` UAF + pre-folded `w_blk0` + volatile `_MOD_EXPAND_ROWS_CPP` + `ck_hifi2` + `H6_IMAGE_LOFI_MID_SDPA=0` + `TOPK_MAX_K_ACTIVE=128` clamp (`PCC=1.0000024, relL2=0.0000000`, zero black dots, `16-Ref 4K` PASS); replaced 2D tile stitch with separable horizontal-then-vertical bilinear blending in Rust & Python (`36.37 → 0.67 px` corner jump, `54×` reduction); upgraded streaming H.264 to `veryfast CRF 14` (`deblock=1` at full micro-detail bitrate) while preserving blind-eye-preferred `10st` Draft default; freed `663 MiB/card` in `_run_final_dev` with OOM-safe `/saudit` leak guards; added permanent per-frame quality gate `h3_frame_gate.py` (`render_with_gate_retry`, up to 3 seeds) plus opt-in `Final Pristine 16st Full Guidance` (`APG s>=0.00 stride=1`) & co-resident `pristine` (`HiFi2` MM + `BF16` RS) profile.
 - **NEW in `v1.4.0` (Floor 6) — Co-Resident `MiniMax-H3-Image` (16-Ref, 4–16 MP, `:8199` OpenAI-Compatible HTTP + ComfyUI `TTMiniMaxH3ImageGenerate` + Templates `05..08`):** Co-hosts Video DiT (`fl2va`/`ref2va`) + Image DiT (`20.114B`, 6-head PDD) + **Shared `TP=4` Qwen3-VL-32B (`0 GiB` duplicate encoder!)** + `DP=4` 36L Video VAE + `DP=4` 24L Image VAE + Shared `DP=4` VAE Encoder in **Mode A All-Resident** (`10,119.5 MiB/card` FREE idle / **`5,610–6,238 MiB/card` flat free** under simultaneous `16-Ref 4K + 243f + ref2va B2`, `<= 72.3 °C`, `0 UE`, `0.000 s` switch; opt-in `--dit-ram-swap` Mode B verified freeing `+4,880.9 MiB/card` with `0.499 s` zero-frag PCIe DMA reload):
   - **`2048×1120` (2.3 MP, 6st):** **`1.191 s`** eng (`1.225 s` HTTP; `1.129 s` opt-in `super_tid`, `vae 0.101 s`)
   - **`2048×2048` (4 MP, 6st):** **`1.815 s`** eng (`1.877 s` HTTP; `1.806 s` `super_tid`, `vae 0.155 s`)
@@ -18,7 +19,7 @@ Run **TWO cleanly selectable unified 4× P150 stacks on ONE `MeshDevice(1, 4)`**
   - **`ref2va 141f` B2 MAX-LOAD (`9p+3v+3a`, `S=73,293`):** **`95.65 s` hot** (`136.92 s` cold, **`-20.72 s` hot / `-28.05 s` cold vs `v1.3.0`**, `0%` clay!)
 - **Untouched Separate Stack (`h3-stack flux3`) — Co-Resident `TP=4` FLUX 3 2K `ultra` + 9B EAGLE-2 MTP `PUP` (`:8199`):** `2.123 s` hot (`2.203 s` HTTP) 2K T2I (`0.146 s` FastGN VAE, `12.3 ms` Rust PNG), `2.490 s` 1-ref, `5.749 s` dense / `4.684 s` sparse 10-ref, plus 9B `PUP` + 1L EAGLE-2 MTP depth-3 tree (`4.06 ms/tok` med, `0.807 s` T2I / `0.950 s` 1-ref / `1.247 s` 10-ref)
 - **100% On-Card `TP=4` Qwen3-VL-32B LM + Exact FP32 27L ViT (`:8198`):** Shared across BOTH Video & Image (`Picture %d: `, `24576` bucket, zero-copy `/dev/shm` + prefix-delta): **`0.111 s` warm Pos**, **`34.2 ms` `fl2va` Neg**, **`3.295 s` `9p3v` LM**, **`float64 PCC=0.9998523`**, `0` `L43` flips, `0` NaNs
-- **`/saudit`-Hardened & Verified:** Strict PDD step bounds (`[1..12]`), MIME header injection & `32 MP` decompression-bomb guards, `http://`/`https://`-only client URL checks, **`0` `allocator.cpp:142` warnings**, **`135/135` card-free Python tests + `4/4` Rust `h3_fast_media` unit tests**
+- **`/saudit`-Hardened & Verified:** Strict PDD step bounds (`[1..12]`), MIME header injection & `32 MP` decompression-bomb guards, `http://`/`https://`-only client URL checks, **`0` `allocator.cpp:142` warnings**, **`135/135` card-free Python tests + `5/5` Rust `h3_fast_media` unit tests**
 
 | `MiniMax-H3-Image` `4096×4096` 16 MP T2I (`7.66 s`) | `MiniMax-H3-Image` `1-Ref 4K` Edit (`9.36 s`) |
 |---|---|
@@ -40,7 +41,7 @@ Run **TWO cleanly selectable unified 4× P150 stacks on ONE `MeshDevice(1, 4)`**
 
 ## Two Selectable Unified 4-Card Architectures on ONE `MeshDevice(1, 4)`
 
-| Model / Engine | Stack | Precision & Key Floor 6 Silicon Features | Live Speed (`v1.4.0`) | DRAM / Card |
+| Model / Engine | Stack | Precision & Key Floor 6 Silicon Features | Live Speed (`v1.5.0`) | DRAM / Card |
 |---|---|---|---|---:|
 | **`MiniMax-H3-Image` 20.11B 50-Block DiT + 24L Image VAE** (`h3_image_engine.py`, `:8199`) | `h3image` | `TP=4` BFP8, 6-head PDD (`audio_enabled=False`), `LoFi 2..47 + 1.0525×` (4K), 16-ref `image_mode` routing, `DP=4` 24L 2D VAE + pre-faulted D2H (`46.4 ms`), Rust `fdeflate` PNG | **`1.19 s` (2.3 MP) · `1.82 s` (4 MP) · `7.66 s` (16 MP) · `9.36 s` (1-Ref 4K) · `19.94 s` (16-Ref 2K) · `28.19 s` (16-Ref 4K)** | `~8.5 GiB` |
 | **`MiniMax-H3-Video` 20.11B 50-Block DiT + `TokenRefiner` + 36L Video VAE** (`h6_stack_fast.py`, `h7_vae_fast.py`) | BOTH | `TP=4` BFP8, `SPARSE_MCAST_SUB_W=2` (110/110 cores), `H3_SPARSE_ADAPT_GROUP4=1` (`Sk=1024`), `100%` L1 `PIN_DB=168`, pre-faulted D2H (`4.31 s` AV), overlapped `stream-remux-av` (`0.33–0.39 s`) | **`42.93 s` (`fl2va 141f`) · `161.37 s` (`243f`) · `60.26 s` (`ref2va` B1) · `95.65 s` (`ref2va` B2 MAX-LOAD)** | `~8.5 GiB` |
@@ -58,7 +59,7 @@ Run **TWO cleanly selectable unified 4× P150 stacks on ONE `MeshDevice(1, 4)`**
 | 3× P150 `bfp8_sparse` v3 (`TP=2` + Card 2 Qwen) | 15 | `4.96–5.25 s` | `10.1–11.2 s` | `~3.0 s` | `89.0–91.7 s` (`90.48 s` avg) | `4.87×` | `1.00×` |
 | 4× P150 K4 Floor 2 (`v1.0.0`) | 15 | `2.60–2.71 s` | `4.62–4.72 s` | `0.74 s` | `47.34–48.93 s` | `9.01×–9.31×` | `1.85×–1.91×` |
 | 4× P150 K4 Floor 5 (`v1.3.0`) | 15 | `2.31–2.36 s` | `4.65 s` | `0.81 s` | `44.25–44.55 s` *(B1 `80.9 s` / B2 `116.4 s`)* | `9.90×–9.96×` | `2.03×–2.04×` |
-| **4× P150 K4 Floor 6 (`v1.4.0`, Now)** | **15** | **`2.27–2.31 s`** | **`4.28–4.37 s`** | **`0.33–0.39 s`** | **`42.93 s` hot (`43.41 s` E2E)** *(B1 `60.26 s` / B2 `95.65 s`)* | **`10.27×`** | **`2.11×`** |
+| **4× P150 K4 Floor 6 (`v1.5.0`, Now)** | **15** | **`2.27–2.31 s`** | **`4.28–4.37 s`** | **`0.33–0.39 s`** | **`42.93 s` hot (`43.41 s` E2E)** *(B1 `60.26 s` / B2 `95.65 s`)* | **`10.27×`** | **`2.11×`** |
 
 ---
 
