@@ -4,7 +4,7 @@ author: TrevSpacer
 license: Apache-2.0
 license_url: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150/blob/main/LICENSE
 source_repo: https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150
-release: v1.8.0
+release: v1.9.0
 hardware:
   arch: blackhole
   device: p150
@@ -62,8 +62,12 @@ benchmarks:
   h3_image_4096x4096_16mp_eng_s: 7.656
   h3_image_4096x4096_16mp_http_s: 8.468
   h3_image_1ref_4k_edit_eng_s: 9.363
-  h3_image_16ref_2k_edit_warm_s: 19.944
-  h3_image_16ref_4k_edit_warm_s: 28.185
+  h3_image_16ref_4mp_warm_s: 15.88
+  h3_image_16ref_4mp_cold_s: 28.62
+  h3_image_16ref_2560x1600_warm_s: 21.52
+  h3_image_16ref_4k_edit_warm_s: 36.16
+  fl2va_ref2va_dma_hotswap_s: 0.56
+  cold_boot_flatbuffer_s: 20.1
   co_resident_models: 11
   dram_used_gib_per_card: 20.53
   dram_free_mib_per_card: 11062.3
