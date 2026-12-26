@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150"
 url: "https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150"
 license: Apache-2.0
-version: "1.6.0"
+version: "1.7.0"
 date-released: "2026-12-26"
 keywords:
   - tenstorrent
