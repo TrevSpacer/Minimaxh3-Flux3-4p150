@@ -8,8 +8,8 @@ authors:
 repository-code: "https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150"
 url: "https://github.com/TrevSpacer/Minimaxh3-Flux3-4p150"
 license: Apache-2.0
-version: "1.19.0"
-date-released: "2026-12-28"
+version: "1.21.0"
+date-released: "2026-12-30"
 keywords:
   - tenstorrent
   - blackhole
